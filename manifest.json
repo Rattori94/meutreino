@@ -1,0 +1,21 @@
+{
+  "name": "Meu Treino 5 Dias",
+  "short_name": "Treino",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f0f2f5",
+  "theme_color": "#1e3a4d",
+  "description": "Treino hipertrofia com contador e timer",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

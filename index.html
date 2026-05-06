@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Meu Treino - 5 dias</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none; /* evita seleção de texto nos toques */
+        }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #f0f2f5;
+            margin: 0;
+            padding: 16px;
+            padding-bottom: 80px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        h1 {
+            font-size: 1.8rem;
+            margin: 0 0 4px 0;
+        }
+        .day-selector {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .day-btn {
+            background: #e9ecef;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            flex: 1 0 auto;
+            transition: all 0.2s;
+        }
+        .day-btn.active {
+            background: #1e3a4d;
+            color: white;
+        }
+        .exercise-list {
+            margin-top: 12px;
+        }
+        .exercise-item {
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        .exercise-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 6px;
+        }
+        .exercise-details {
+            font-size: 0.85rem;
+            color: #4b6f86;
+            margin-bottom: 12px;
+        }
+        .rep-counter {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 12px 0;
+        }
+        .rep-buttons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        button.rep {
+            background: #3b82f6;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            width: 44px;
+            height: 44px;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        button.rep:active { transform: scale(0.96); }
+        .rep-count {
+            font-size: 1.5rem;
+            font-weight: 800;
+            min-width: 60px;
+            text-align: center;
+        }
+        .set-controls {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .set-btn {
+            background: #e2e8f0;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 30px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .timer-area {
+            margin-top: 16px;
+            background: #eef2ff;
+            border-radius: 50px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .timer-display {
+            font-size: 1.6rem;
+            font-family: monospace;
+            font-weight: bold;
+        }
+        .timer-btn {
+            background: #1e3a4d;
+            border: none;
+            color: white;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-weight: 600;
+        }
+        .finish-set {
+            background: #10b981;
+            margin-left: 8px;
+        }
+        hr {
+            margin: 16px 0;
+        }
+        .footer-note {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #6c86a3;
+        }
+        @media (max-width: 500px) {
+            .rep-buttons button.rep { width: 40px; height: 40px; }
+            .rep-count { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <h1>🏋️ Meu Treino</h1>
+        <p style="margin-top:-8px; color:#4b6f86">Toque nas repetições • Timer de descanso</p>
+    </div>
+
+    <div class="card">
+        <div class="day-selector" id="daySelector"></div>
+        <div id="exerciseContainer" class="exercise-list">Carregando...</div>
+    </div>
+    <div class="footer-note">
+        ✅ Clique no + a cada repetição feita.<br>
+        ⏱️ Após finalizar a série, clique em "Iniciar descanso".
+    </div>
+</div>
+
+<script>
+    // DADOS DO TREINO (baseado na sua planilha 5 dias)
+    const treinos = {
+        "Segunda": {
+            nome: "UPPER A",
+            exercicios: [
+                { nome: "Supino inclinado com halteres", series: 4, repsMeta: "8-10", obs: "Peitoral superior" },
+                { nome: "Puxada frontal (pulldown)", series: 4, repsMeta: "10-12", obs: "Pegada aberta" },
+                { nome: "Desenvolvimento com halteres", series: 3, repsMeta: "10-12", obs: "Controle" },
+                { nome: "Remada baixa triângulo", series: 3, repsMeta: "10-12", obs: "Cotovelo perto" },
+                { nome: "Crucifixo máquina/polia", series: 3, repsMeta: "12-15", obs: "Isolamento" },
+                { nome: "Rosca direta barra W", series: 3, repsMeta: "10-12", obs: "Bíceps" },
+                { nome: "Tríceps francês na polia", series: 3, repsMeta: "12-15", obs: "Cotovelo fixo" }
+            ]
+        },
+        "Terça": {
+            nome: "LOWER A",
+            exercicios: [
+                { nome: "Leg Press 45°", series: 4, repsMeta: "10-12", obs: "Costas apoiadas" },
+                { nome: "Cadeira extensora", series: 3, repsMeta: "12-15", obs: "Contração no topo" },
+                { nome: "Cadeira flexora", series: 4, repsMeta: "10-12", obs: "Excêntrica lenta" },
+                { nome: "Cadeira abdutora", series: 3, repsMeta: "15-20", obs: "Glúteo lateral" },
+                { nome: "Stiff com halter", series: 3, repsMeta: "8-10", obs: "Lombar reta" },
+                { nome: "Panturrilha em pé", series: 4, repsMeta: "15-20", obs: "Subida explosiva" }
+            ]
+        },
+        "Quarta": {
+            nome: "BRAÇOS & OMBROS",
+            exercicios: [
+                { nome: "Desenvolvimento máquina", series: 3, repsMeta: "10-12", obs: "Ombro completo" },
+                { nome: "Elevação lateral halter", series: 3, repsMeta: "12-15", obs: "Deltóide médio" },
+                { nome: "Rosca martelo", series: 3, repsMeta: "10-12", obs: "Bíceps/braquiorradial" },
+                { nome: "Rosca concentrada", series: 2, repsMeta: "12-15", obs: "Isolamento" },
+                { nome: "Tríceps corda polia alta", series: 3, repsMeta: "12-15", obs: "Abrir na descida" },
+                { nome: "Tríceps testa halter", series: 2, repsMeta: "10-12", obs: "Pegada neutra" },
+                { nome: "Abdominal infra", series: 3, repsMeta: "15-20", obs: "Lombar no chão" }
+            ]
+        },
+        "Quinta": {
+            nome: "UPPER B",
+            exercicios: [
+                { nome: "Remada curvada halteres", series: 4, repsMeta: "8-10", obs: "Apoiado no banco" },
+                { nome: "Supino reto máquina", series: 4, repsMeta: "10-12", obs: "Controle excêntrico" },
+                { nome: "Elevação lateral halter", series: 3, repsMeta: "12-15", obs: "Sem balanço" },
+                { nome: "Pulley frente pegada neutra", series: 3, repsMeta: "10-12", obs: "Foco dorsal" },
+                { nome: "Rosca alternada halter", series: 3, repsMeta: "10-12", obs: "Supinação" },
+                { nome: "Tríceps coice/banco", series: 3, repsMeta: "12-15", obs: "Cotovelo estável" },
+                { nome: "Abdominal na polia (corda)", series: 3, repsMeta: "15-20", obs: "Resistência" }
+            ]
+        },
+        "Sexta": {
+            nome: "LOWER B",
+            exercicios: [
+                { nome: "Leg Press unilateral", series: 3, repsMeta: "10-12 cada", obs: "Assimetria" },
+                { nome: "Cadeira flexora deitado", series: 3, repsMeta: "12-15", obs: "Dropset opcional" },
+                { nome: "Cadeira extensora unilateral", series: 3, repsMeta: "12-15", obs: "Negativa lenta" },
+                { nome: "Glúteo coice na polia", series: 3, repsMeta: "12-15 por perna", obs: "Tornozeleira" },
+                { nome: "Panturrilha sentado", series: 4, repsMeta: "15-20", obs: "Estica bem" },
+                { nome: "Prancha abdominal", series: 3, repsMeta: "30-45s", obs: "Estabilidade" }
+            ]
+        }
+    };
+
+    let estadoAtual = {}; // { exercicioIndex: { serieAtual, repAtual, repAlvo } }
+
+    function getRepAlvo(metaStr) {
+        // extrai número da faixa tipo "8-10" -> 10
+        const match = metaStr.match(/(\d+)(?:-(\d+))?/);
+        if (match && match[2]) return parseInt(match[2]);
+        if (match) return parseInt(match[1]);
+        return 10;
+    }
+
+    function carregarTreino(dia) {
+        const treino = treinos[dia];
+        if (!treino) return;
+        const container = document.getElementById("exerciseContainer");
+        container.innerHTML = "";
+
+        estadoAtual = {};
+
+        treino.exercicios.forEach((ex, idx) => {
+            const repAlvo = getRepAlvo(ex.repsMeta);
+            estadoAtual[idx] = {
+                serieAtual: 1,
+                repAtual: 0,
+                repAlvo: repAlvo,
+                seriesToal: ex.series
+            };
+
+            const card = document.createElement("div");
+            card.className = "exercise-item";
+            card.id = `ex-${idx}`;
+            card.innerHTML = `
+                <div class="exercise-name">${ex.nome}</div>
+                <div class="exercise-details">${ex.series} séries • ${ex.repsMeta} reps • ${ex.obs}</div>
+                <div class="rep-counter">
+                    <div class="rep-buttons">
+                        <button class="rep" data-action="minus" data-ex="${idx}">−</button>
+                        <span class="rep-count" id="repCount-${idx}">0 / ${repAlvo}</span>
+                        <button class="rep" data-action="plus" data-ex="${idx}">+</button>
+                    </div>
+                    <div>Série <strong id="serieAtual-${idx}">1</strong> / ${ex.series}</div>
+                </div>
+                <div class="set-controls">
+                    <button class="set-btn" data-reset-ex="${idx}">↺ Reset série</button>
+                </div>
+                <div class="timer-area" id="timerArea-${idx}" style="display: none;">
+                    <span>⏱️ Descanso</span>
+                    <span class="timer-display" id="timerDisplay-${idx}">01:00</span>
+                    <button class="timer-btn" data-stop-timer="${idx}">Cancelar</button>
+                </div>
+                <button class="set-btn finish-set" data-finish-set="${idx}" style="margin-top:8px;">✔️ Finalizar série + descanso</button>
+            `;
+            container.appendChild(card);
+        });
+
+        // adicionar eventos (dinâmicos)
+        document.querySelectorAll("[data-action='plus']").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const idx = parseInt(btn.dataset.ex);
+                incrementRep(idx);
+            });
+        });
+        document.querySelectorAll("[data-action='minus']").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const idx = parseInt(btn.dataset.ex);
+                decrementRep(idx);
+            });
+        });
+        document.querySelectorAll("[data-finish-set]").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const idx = parseInt(btn.dataset.finishSet);
+                finalizarSerie(idx);
+            });
+        });
+        document.querySelectorAll("[data-reset-ex]").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const idx = parseInt(btn.dataset.resetEx);
+                resetSerieAtual(idx);
+            });
+        });
+        document.querySelectorAll("[data-stop-timer]").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const idx = parseInt(btn.dataset.stopTimer);
+                pararTimer(idx);
+            });
+        });
+    }
+
+    function incrementRep(idx) {
+        const estado = estadoAtual[idx];
+        if (!estado) return;
+        if (estado.repAtual < estado.repAlvo) {
+            estado.repAtual++;
+            atualizarDisplayRep(idx, estado.repAtual, estado.repAlvo);
+        }
+        if (estado.repAtual === estado.repAlvo) {
+            // apenas visual
+        }
+    }
+    function decrementRep(idx) {
+        const estado = estadoAtual[idx];
+        if (estado.repAtual > 0) {
+            estado.repAtual--;
+            atualizarDisplayRep(idx, estado.repAtual, estado.repAlvo);
+        }
+    }
+    function atualizarDisplayRep(idx, atual, total) {
+        const span = document.getElementById(`repCount-${idx}`);
+        if (span) span.innerText = `${atual} / ${total}`;
+    }
+    function resetSerieAtual(idx) {
+        const estado = estadoAtual[idx];
+        if (!estado) return;
+        estado.repAtual = 0;
+        atualizarDisplayRep(idx, 0, estado.repAlvo);
+        pararTimer(idx);
+    }
+    function finalizarSerie(idx) {
+        const estado = estadoAtual[idx];
+        const exCard = document.getElementById(`ex-${idx}`);
+        if (!estado) return;
+        // verifica se completou as repetições
+        if (estado.repAtual < estado.repAlvo) {
+            alert(`Complete ${estado.repAlvo} repetições antes de finalizar a série. Você fez ${estado.repAtual}.`);
+            return;
+        }
+        // próxima série
+        if (estado.serieAtual < estado.seriesToal) {
+            estado.serieAtual++;
+            estado.repAtual = 0;
+            atualizarDisplayRep(idx, 0, estado.repAlvo);
+            document.getElementById(`serieAtual-${idx}`).innerText = estado.serieAtual;
+            iniciarTimer(idx, 60); // 60 segundos
+        } else {
+            // todas séries concluídas
+            alert(`✅ Exercício concluído! Parabéns.`);
+            // opcional: reset visual da série atual para não atrapalhar
+            estado.serieAtual = estado.seriesToal;
+            estado.repAtual = estado.repAlvo;
+            atualizarDisplayRep(idx, estado.repAlvo, estado.repAlvo);
+        }
+    }
+
+    let timersAtivos = {};
+    function iniciarTimer(idx, segundos) {
+        pararTimer(idx);
+        const timerArea = document.getElementById(`timerArea-${idx}`);
+        const timerDisplay = document.getElementById(`timerDisplay-${idx}`);
+        if (!timerArea || !timerDisplay) return;
+        timerArea.style.display = "flex";
+        let timeLeft = segundos;
+        function atualizar() {
+            const mins = Math.floor(timeLeft / 60);
+            const secs = timeLeft % 60;
+            timerDisplay.innerText = `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+            if (timeLeft <= 0) {
+                clearInterval(timersAtivos[idx]);
+                delete timersAtivos[idx];
+                timerArea.style.display = "none";
+                // tocar beep se quiser (opcional)
+                try {
+                    new Audio('data:audio/wav;base64,U3RlYWx0aCBzb3VuZA==').play().catch(e=>console.log);
+                } catch(e) {}
+                alert("⏰ Descanso finalizado! Próxima série.");
+                return;
+            }
+            timeLeft--;
+        }
+        atualizar();
+        timersAtivos[idx] = setInterval(atualizar, 1000);
+    }
+    function pararTimer(idx) {
+        if (timersAtivos[idx]) {
+            clearInterval(timersAtivos[idx]);
+            delete timersAtivos[idx];
+        }
+        const timerArea = document.getElementById(`timerArea-${idx}`);
+        if (timerArea) timerArea.style.display = "none";
+    }
+
+    // selector de dias
+    function criarBotoesDias() {
+        const dias = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta"];
+        const container = document.getElementById("daySelector");
+        container.innerHTML = "";
+        dias.forEach(dia => {
+            const btn = document.createElement("button");
+            btn.innerText = dia;
+            btn.className = "day-btn";
+            btn.onclick = () => {
+                document.querySelectorAll(".day-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                carregarTreino(dia);
+            };
+            container.appendChild(btn);
+        });
+        // carregar o de hoje? Vamos carregar Segunda por padrão
+        document.querySelector(".day-btn")?.classList.add("active");
+        carregarTreino("Segunda");
+    }
+
+    criarBotoesDias();
+</script>
+</body>
+</html>
